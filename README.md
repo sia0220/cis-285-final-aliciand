@@ -1,3 +1,42 @@
+# CIS 285 Final Project
+
+**Name:** Alicia Anderson
+
+**Feature:** F1 - Close a Group
+
+## Feature Description
+
+This project adds the ability to close and reopen a group
+in Spliit. When a group is closed, a Closed banner is
+displayed, and the server rejects attempts to create,
+edit, or delete expenses. Reopening the group restores
+normal expense functionality.
+
+## How to Try the Feature
+
+1. Create a new GitHub Codespace on the main branch.
+2. Allow the Codespace setup to finish.
+3. Open port 3000 from the Ports tab.
+4. Navigate to `/groups/final-demo`.
+5. Select Close group and verify that the Closed banner
+   appears and expense modifications are restricted.
+6. Select Reopen group to restore expense functionality.
+
+## Project Documentation
+
+- [Feature Plan](docs/final/feature-plan.md)
+- [Pull Request](https://github.com/sia0220/cis-285-final-aliciand/pull/1)
+
+## Credit
+
+This project is based on [Spliit](https://github.com/spliit-app/spliit),
+an open-source expense-sharing application distributed
+under the MIT License.
+
+The original LICENSE file has been preserved.
+
+---
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.

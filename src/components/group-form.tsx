@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useToast } from '@/components/ui/use-toast'
 import { Locale } from '@/i18n/request'
 import { useAnalytics } from '@/lib/analytics/context'
 import { getGroup } from '@/lib/api'
@@ -40,8 +41,9 @@ import {
   groupFormSchema,
   GroupFormValues,
 } from '@/lib/schemas'
+import { trpc } from '@/trpc/client'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, Trash2 } from 'lucide-react'
+import { Loader2, Save, Trash2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -99,6 +101,10 @@ export function GroupForm({
     keyName: 'key',
   })
   const sendEvent = useAnalytics()
+  const { mutateAsync: setGroupClosed } = trpc.groups.setClosed.useMutation()
+  const utils = trpc.useUtils()
+  const { toast } = useToast()
+  const [isChangingGroupStatus, setIsChangingGroupStatus] = useState(false)
 
   const [activeUser, setActiveUser] = useState<string | null>(null)
   useEffect(() => {
@@ -122,6 +128,23 @@ export function GroupForm({
       }
     } else {
       localStorage.setItem('newGroup-activeUser', activeUser)
+    }
+  }
+
+  const toggleGroupStatus = async () => {
+    if (!group || isChangingGroupStatus) return
+    setIsChangingGroupStatus(true)
+    try {
+      await setGroupClosed({ groupId: group.id, isClosed: !group.isClosed })
+      await utils.groups.invalidate()
+    } catch {
+      toast({
+        title: t('GroupStatus.errorTitle'),
+        description: t('GroupStatus.errorDescription'),
+        variant: 'destructive',
+      })
+    } finally {
+      setIsChangingGroupStatus(false)
     }
   }
 
@@ -394,6 +417,30 @@ export function GroupForm({
             </Button>
           )}
         </div>
+
+        {group && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle>{t('GroupStatus.title')}</CardTitle>
+              <CardDescription>
+                {t(group.isClosed ? 'GroupStatus.closed' : 'GroupStatus.open')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                type="button"
+                variant={group.isClosed ? 'default' : 'secondary'}
+                onClick={toggleGroupStatus}
+                disabled={isChangingGroupStatus}
+              >
+                {isChangingGroupStatus && (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                )}
+                {t(group.isClosed ? 'GroupStatus.reopen' : 'GroupStatus.close')}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {enableGroupDeletion && group && !group.deleteAt && (
           <Card className="mt-8 border-red-700">

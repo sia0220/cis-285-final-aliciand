@@ -1,0 +1,75 @@
+@startuml
+title Close, reject expense change, and reopen a group
+
+actor User
+participant "Group settings UI\n(GroupForm)" as UI
+participant "tRPC client" as Client
+participant "/api/trpc route" as Route
+participant "groups router / procedure" as Procedure
+participant "Shared group / expense logic\n(src/lib/api.ts)" as Logic
+participant "Prisma Client" as Prisma
+database PostgreSQL as DB
+
+== Close group ==
+User -> UI: Select Close group
+UI -> Client: close/reopen mutation\n(groupId, isClosed = true)
+Client -> Route: HTTP tRPC mutation
+Route -> Procedure: Dispatch group mutation
+Procedure -> Logic: Persist closed status
+Logic -> Prisma: group.update(isClosed = true)
+Prisma -> DB: UPDATE Group
+DB --> Prisma: Updated group
+Prisma --> Logic: Group with isClosed = true
+Logic --> Procedure: Success
+Procedure --> Route: Success
+Route --> Client: Success
+Client --> UI: Invalidate group query / refresh status
+UI --> User: Show Closed banner
+
+== Expense change while closed ==
+User -> UI: Submit create, edit, or delete expense
+UI -> Client: Expense mutation
+Client -> Route: HTTP tRPC mutation
+Route -> Procedure: Dispatch createGroupExpenseProcedure,\nupdateGroupExpenseProcedure, or\ndeleteGroupExpenseProcedure
+Procedure -> Logic: getGroup(groupId)
+Logic -> Prisma: group.findUnique(groupId)
+Prisma -> DB: SELECT Group.isClosed
+DB --> Prisma: Persisted isClosed value
+Prisma --> Logic: Group with persisted status
+Logic --> Procedure: Group and isClosed value
+alt isClosed = true
+  Procedure --> Route: Reject request (FORBIDDEN)
+  Route --> Client: tRPC error
+  Client --> UI: Show mutation error
+  note over Prisma, DB
+    No expense create, update, or delete
+    operation is issued for this request.
+  end note
+else isClosed = false
+  Procedure -> Logic: Call createExpense, updateExpense,\nor deleteExpense
+  Logic -> Prisma: Expense write
+  Prisma -> DB: INSERT / UPDATE / DELETE Expense
+  DB --> Prisma: Updated database state
+  Prisma --> Logic: Write result
+  Logic --> Procedure: Operation result
+  Procedure --> Route: Success
+  Route --> Client: tRPC result
+end
+
+== Reopen group ==
+User -> UI: Select Reopen group
+UI -> Client: close/reopen mutation\n(groupId, isClosed = false)
+Client -> Route: HTTP tRPC mutation
+Route -> Procedure: Dispatch group mutation
+Procedure -> Logic: Persist open status
+Logic -> Prisma: group.update(isClosed = false)
+Prisma -> DB: UPDATE Group
+DB --> Prisma: Updated group
+Prisma --> Logic: Group with isClosed = false
+Logic --> Procedure: Success
+Procedure --> Route: Success
+Route --> Client: Success
+Client --> UI: Invalidate group query / refresh status
+UI --> User: Hide Closed banner; expense actions available
+
+@enduml
