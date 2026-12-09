@@ -1,0 +1,41 @@
+@startuml
+title Spliit: existing application architecture
+
+skinparam componentStyle rectangle
+left to right direction
+
+actor "User" as user
+component "Browser\nReact client components\n(tRPC hooks, forms)" as browser
+component "Next.js application\nApp Router pages, layouts\nand server components" as next
+component "tRPC client\n@trpc/react-query\nHTTP batch link" as trpcClient
+component "Next.js route handler\n/api/trpc/[trpc]" as route
+component "tRPC API layer\nappRouter, groupsRouter,\ncategoriesRouter + procedures" as trpc
+component "Shared application logic\nsrc/lib/api.ts, balances.ts,\ntotals.ts, recurrence.ts, etc." as logic
+component "Validation and schemas\nsrc/lib/schemas.ts (Zod)" as validation
+component "Prisma data access\nsrc/lib/prisma.ts\nPrisma Client + PrismaPg adapter" as prisma
+database "PostgreSQL" as postgres
+component "Prisma CLI configuration\nprisma.config.ts + schema.prisma" as config
+
+user --> browser : uses
+browser --> next : requests pages / receives UI
+next --> browser : renders React UI
+browser --> trpcClient : invokes queries / mutations
+browser --> logic : client components reuse shared\ncalculation helpers
+browser --> validation : form schemas via zodResolver
+trpcClient --> route : HTTP GET / POST\n/api/trpc
+route --> trpc : dispatches requests
+trpc --> logic : procedures call shared operations
+trpc --> validation : procedures apply input schemas
+next --> logic : server pages/components call\nshared server functions directly
+logic --> prisma : reads and writes data
+prisma --> postgres : SQL via pg driver adapter
+config --> postgres : supplies migration /\nintrospection connection URL
+config ..> prisma : schema and migration configuration
+
+note bottom of trpc
+  The API router composes group and category
+  procedures. The browser-facing TRPCProvider
+  is installed in the root Next.js layout.
+end note
+
+@enduml
