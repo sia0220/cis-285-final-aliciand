@@ -74,3 +74,17 @@ Place Close group and Reopen group controls in the existing group settings area 
 ### Sequence diagram
 
 The sequence covers closing a group, rejecting an expense change after checking the stored status, and reopening the group: [Close a Group sequence diagram](../../design/final/sequence.puml).
+
+## Test results
+
+| Requirement | Test | Pass/fail |
+|---|---|---|
+| FR-01 | Manual: close an open group from settings and verify the Closed banner appears | Pass |
+| FR-02 | `closed-group.test.ts`: create mutation rejects a closed group before shared create logic | Pass |
+| FR-03 | `closed-group.test.ts`: update mutation rejects a closed group before shared update logic | Pass |
+| FR-04 | `closed-group.test.ts`: delete mutation rejects a closed group before shared delete logic | Pass |
+| FR-05 | Manual: reopen a group, verify the banner disappears, and confirm expense operations are available | Pass |
+| NFR-01 | `npm test -- --runInBand` — 44 suites, 518 tests | Pass |
+| NFR-01 | `npm run check-types` | Pass |
+| Database | `npx prisma migrate dev --name add_group_is_closed` | Pass |
+| Demo seed | `npm run seed:demo` twice — both runs reported an open group with 3 participants and 3 expenses | Pass |

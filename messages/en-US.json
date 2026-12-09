@@ -160,7 +160,20 @@
     "Delete": {
       "title": "Delete group",
       "description": "Deleting a group will result in a 30 days deactivation period, after which all data will be permanently deleted and unrecoverable."
+    },
+    "GroupStatus": {
+      "title": "Group status",
+      "open": "This group is open. Expenses can be created, edited, and deleted.",
+      "closed": "This group is closed. Expense changes are paused until it is reopened.",
+      "close": "Close group",
+      "reopen": "Reopen group",
+      "errorTitle": "Could not update group status",
+      "errorDescription": "Reload the page and try again."
     }
+  },
+  "ClosedGroupBanner": {
+    "title": "Closed group",
+    "description": "Expense creation, editing, and deletion are paused until this group is reopened."
   },
   "DeleteGroupButton": {
     "title": "Delete group",

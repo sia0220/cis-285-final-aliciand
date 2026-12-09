@@ -33,6 +33,13 @@ export async function createGroup(groupFormValues: GroupFormValues) {
   })
 }
 
+export async function setGroupClosed(groupId: string, isClosed: boolean) {
+  return prisma.group.update({
+    where: { id: groupId },
+    data: { isClosed },
+  })
+}
+
 export async function createExpense(
   expenseFormValues: ExpenseFormValues,
   groupId: string,
